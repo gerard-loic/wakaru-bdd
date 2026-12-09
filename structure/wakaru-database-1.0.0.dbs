@@ -145,6 +145,25 @@
 				<fk_column name="exercise_type_id" pk="id" />
 			</fk>
 		</table>
+		<table name="favorites" prior="favorite" >
+			<column name="id" type="serial" mandatory="y" />
+			<column name="created_at" type="timestamp" mandatory="y" >
+				<defo><![CDATA[now()]]></defo>
+			</column>
+			<column name="updated_at" type="timestamp" mandatory="y" >
+				<defo><![CDATA[now()]]></defo>
+			</column>
+			<column name="deleted_at" type="timestamp" />
+			<column name="user_id" type="integer" mandatory="y" />
+			<column name="entity_name" type="varchar" />
+			<column name="entity_id" type="integer" />
+			<index name="pk_favorites" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<fk name="fk_favorites_users" to_schema="public" to_table="users" >
+				<fk_column name="user_id" pk="id" />
+			</fk>
+		</table>
 		<table name="grammar_categories" prior="categories" >
 			<column name="id" type="serial" mandatory="y" />
 			<column name="created_at" type="timestamp" mandatory="y" >
@@ -292,6 +311,11 @@
 			<column name="deleted_at" type="timestamp" />
 			<column name="uid" type="varchar" mandatory="y" />
 			<column name="name" type="varchar" mandatory="y" />
+			<column name="is_worked_on" prior="is_workedon" type="boolean" >
+				<defo><![CDATA[TRUE]]></defo>
+			</column>
+			<column name="short_name" type="varchar" />
+			<column name="caption" type="varchar" />
 			<index name="pk_wordpos" unique="PRIMARY_KEY" >
 				<column name="id" />
 			</index>
@@ -433,7 +457,28 @@
 				<fk_column name="level_id" pk="id" />
 			</fk>
 		</table>
-		<table name="theme_kanji" spec="" >
+		<table name="stories" prior="sto" >
+			<column name="id" type="serial" mandatory="y" />
+			<column name="created_at" type="timestamp" mandatory="y" >
+				<defo><![CDATA[now()]]></defo>
+			</column>
+			<column name="updated_at" type="timestamp" mandatory="y" >
+				<defo><![CDATA[now()]]></defo>
+			</column>
+			<column name="deleted_at" type="timestamp" />
+			<column name="japanese" type="text" />
+			<column name="translation" type="text" />
+			<column name="title" type="varchar" />
+			<column name="summary" type="varchar" />
+			<column name="level_id" type="integer" />
+			<index name="pk_stories" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<fk name="fk_stories_levels" to_schema="public" to_table="levels" >
+				<fk_column name="level_id" pk="id" />
+			</fk>
+		</table>
+		<table name="theme_kanji" >
 			<column name="theme_id" type="integer" mandatory="y" />
 			<column name="kanji_id" type="integer" mandatory="y" />
 			<fk name="fk_theme_kanji_themes" to_schema="public" to_table="themes" >
@@ -443,7 +488,7 @@
 				<fk_column name="kanji_id" pk="id" />
 			</fk>
 		</table>
-		<table name="theme_words" prior="theme_word" spec="" >
+		<table name="theme_words" prior="theme_word" >
 			<column name="id" type="serial" mandatory="y" />
 			<column name="created_at" type="timestamp" mandatory="y" >
 				<defo><![CDATA[Now()]]></defo>
@@ -476,6 +521,10 @@
 			<column name="deleted_at" type="timestamp" />
 			<column name="name" type="varchar" />
 			<column name="description" type="text" />
+			<column name="image" type="varchar" length="500" />
+			<column name="image_credit" type="varchar" length="255" />
+			<column name="image_licence" prior="image_license" type="varchar" length="500" />
+			<column name="publicated_at" type="timestamp" />
 			<index name="pk_themes" unique="PRIMARY_KEY" >
 				<column name="id" />
 			</index>
@@ -501,6 +550,7 @@
 			<column name="user_id" type="integer" mandatory="y" />
 			<column name="entity_name" type="varchar" mandatory="y" />
 			<column name="entity_id" type="integer" mandatory="y" />
+			<column name="details" type="varchar" />
 			<index name="pk_user_words" unique="PRIMARY_KEY" >
 				<column name="id" />
 			</index>
@@ -552,6 +602,18 @@
 			<column name="password" type="varchar" />
 			<column name="level_id" type="integer" mandatory="y" />
 			<column name="initial_token" type="varchar" />
+			<column name="is_mailing_allowed" type="boolean" >
+				<defo><![CDATA[FALSE]]></defo>
+			</column>
+			<column name="is_onvacation" type="boolean" >
+				<defo><![CDATA[FALSE]]></defo>
+			</column>
+			<column name="is_furigana" type="boolean" mandatory="y" >
+				<defo><![CDATA[TRUE]]></defo>
+			</column>
+			<column name="is_furigana_only_if_not_mastered" type="boolean" mandatory="y" >
+				<defo><![CDATA[FALSE]]></defo>
+			</column>
 			<index name="pk_users" unique="PRIMARY_KEY" >
 				<column name="id" />
 			</index>
@@ -602,6 +664,7 @@
 			<entity schema="public" name="exercise_items" color="C4E0F9" x="855" y="646" />
 			<entity schema="public" name="exercise_types" color="3986C1" x="1368" y="950" />
 			<entity schema="public" name="exercises" color="C4E0F9" x="1539" y="646" />
+			<entity schema="public" name="favorites" color="C1D8EE" x="2584" y="1634" />
 			<entity schema="public" name="grammar_categories" color="C4E0F9" x="836" y="988" />
 			<entity schema="public" name="grammar_rules" color="C4E0F9" x="1045" y="988" />
 			<entity schema="public" name="hiraganas" color="BED3F4" x="1653" y="1406" />
@@ -616,6 +679,7 @@
 			<entity schema="public" name="sentence_token_roles" color="C1D8EE" x="1957" y="133" />
 			<entity schema="public" name="sentence_tokens" color="F4DDBE" x="2242" y="95" />
 			<entity schema="public" name="sentences" color="F4DDBE" x="2565" y="133" />
+			<entity schema="public" name="stories" color="C1D8EE" x="2698" y="1064" />
 			<entity schema="public" name="theme_kanji" color="3986C1" x="1292" y="1482" />
 			<entity schema="public" name="theme_words" color="3986C1" x="1976" y="361" />
 			<entity schema="public" name="themes" color="F4DDBE" x="2337" y="1007" />
@@ -631,6 +695,7 @@
 				<entity schema="public" name="themes" />
 			</group>
 			<group name="Gestion de l&#039;évolution de l&#039;apprentissage" color="669966" >
+				<entity schema="public" name="favorites" />
 				<entity schema="public" name="levels" />
 				<entity schema="public" name="user_knowledges" />
 			</group>
@@ -666,6 +731,9 @@
 				<entity schema="public" name="user_role" />
 				<entity schema="public" name="user_tokens" />
 				<entity schema="public" name="users" />
+			</group>
+			<group name="Histoires" color="C4E0F9" >
+				<entity schema="public" name="stories" />
 			</group>
 		</diagram>
 	</diagram_group>
